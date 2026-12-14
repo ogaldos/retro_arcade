@@ -4,7 +4,7 @@ Colección de juegos arcade retro espaciales en HTML5 Canvas + JavaScript puro (
 
 ## Versiones incluidas
 
-Abre `index.html` para acceder al **Selector de Versiones** con vistas previas animadas en vivo:
+Abre `index.html` y pulsa el ojo de una portada para ver su animación. Pulsa **Jugar** para entrar en esa versión.
 
 1. **Versión 1 — ASTRO PIXEL STORM** (`astro_pixel_storm.html`)
    - Formato panorámico 960×600, Interceptor clásico, Bomba Nova, sistema de combos y Estación Jefe Kronos.
@@ -21,6 +21,28 @@ Abre `index.html` para acceder al **Selector de Versiones** con vistas previas a
 - **Directamente en el navegador:** haz doble clic en `index.html`.
 - **Con servidor local:**
   ```bash
-  python -m http.server 8000
+  python3 -m http.server 3000 --bind 127.0.0.1
   ```
-  y abre `http://localhost:8000/`.
+  y abre `http://127.0.0.1:3000/`.
+
+## Controles
+
+En el selector usa las flechas y **Enter** para abrir el juego elegido, o pulsa **1** a **4** para ir directamente a una versión. **Esc** cierra las vistas previas y los diálogos.
+
+| Acción | Control |
+| --- | --- |
+| Pilotar | Flechas, WASD, ratón o arrastre táctil |
+| Despegar y disparar | Espacio |
+| Activar o desactivar el disparo automático | F |
+| Pausar o continuar | P o Esc |
+| Silenciar o activar el sonido | M |
+| Bomba Nova (V1, V3 y V4) | X o Mayús |
+| Hiper-Carga (V3) o habilidad táctica (V4) | E |
+
+Las partidas se pausan al cambiar de pestaña. En móviles en vertical, los juegos panorámicos ofrecen una superficie táctil bajo la zona de juego para mover la nave sin ocultarla.
+
+Los récords de las partidas terminadas y la preferencia de sonido se guardan en el navegador. Usa el servidor local para compartirlos entre páginas del mismo origen. Con almacenamiento bloqueado puedes seguir jugando, pero los cambios se pierden al salir de la página.
+
+## Recursos locales
+
+Las ilustraciones del selector están en `assets/`. Las fuentes Jersey 10, Space Grotesk, Press Start 2P y VT323 se distribuyen en `assets/fonts/` junto con sus licencias SIL Open Font License 1.1. El sitio funciona sin descargar fuentes externas.

@@ -2,14 +2,15 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ASTRO COSMOS ULTRA — Edición Definitiva V3</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="../assets/alien.svg">
+  <link rel="stylesheet" href="../assets/fonts.css">
+  <link rel="stylesheet" href="../cabinet.css">
+  <script src="../arcade.js"></script>
 </head>
-<body>
+<body class="v3">
   <div class="arcade-shell">
     <!-- Top HUD Bar -->
     <header class="hud-bar">
@@ -48,7 +49,7 @@
           <div id="hud-bombs" class="bombs-strip"></div>
         </div>
         <div class="hud-controls">
-          <a href="../index.html" class="pixel-btn menu-btn" title="Volver al Selector de Versiones">◀ MENÚ</a>
+          <a href="../index.html" class="pixel-btn menu-btn" title="Volver al Selector de Versiones">◀︎ MENÚ</a>
           <button id="btn-biome" class="pixel-btn active" title="Cambiar panorama cósmico (B)">COSMOS</button>
           <button id="btn-autofire" class="pixel-btn active" title="Auto-disparo (F)">AUTO: ON</button>
           <button id="btn-crt" class="pixel-btn active" title="Efecto CRT (C)">CRT</button>
@@ -87,22 +88,21 @@
 
       <!-- Quick Action Buttons -->
       <div class="touch-controls">
-        <button id="btn-touch-hyper" class="touch-btn hyper" title="Activar Hiper-Carga (E)">HIPER [E]</button>
-        <button id="btn-touch-bomb" class="touch-btn" title="Lanzar Bomba Nova (Shift/X)">NOVA [X]</button>
+        <button id="btn-touch-hyper" class="touch-btn hyper" title="Activar Hiper-Carga (E)">HIPER<span class="key-label"> [E]</span></button>
+        <button id="btn-touch-bomb" class="touch-btn" title="Lanzar Bomba Nova (Shift/X)">NOVA<span class="key-label"> [X]</span></button>
       </div>
 
       <!-- Title & Ship Hangar Overlay -->
       <div id="overlay-start" class="screen-overlay">
         <div class="overlay-card">
-          <div class="marquee-tag">★ VERSIÓN 3 • EDICIÓN DEFINITIVA MULTIVERSO ★</div>
+          <div class="marquee-tag">V3 • EDICIÓN ULTRA</div>
           <h1 class="game-title">ASTRO COSMOS <span>ULTRA</span></h1>
-          <p class="subtitle">
-            Reúne las naves, enemigos y mundos de las 2 versiones clásicas junto a soles radiantes, nebulosas, megaciudadelas orbitales y colosos robóticos cósmicos.
-          </p>
+          <p class="subtitle">Carga tu energía para activar la Hiper-Carga y enfrentarte a tres megajefes.</p>
 
-          <div class="hangar-title">ELIGE TU NAVE EN EL HANGAR</div>
+          <div class="hangar-title">ELIGE TU NAVE</div>
           <div id="ship-grid" class="ship-grid"></div>
 
+          <p class="touch-help">Desliza el dedo para pilotar. Tu nave dispara automáticamente.</p>
           <div class="controls-grid">
             <div><kbd>WASD</kbd> / <kbd>FLECHAS</kbd> o <kbd>RATÓN</kbd> Pilotar</div>
             <div><kbd>ESPACIO</kbd> Despegar / Disparar (<kbd>F</kbd> Auto)</div>
@@ -111,8 +111,8 @@
           </div>
 
           <div class="cta-row">
-            <button id="btn-start" class="cta-btn">DESPEGAR [ESPACIO]</button>
-            <button id="btn-gallery" class="secondary-btn">GALERÍA DE ASSETS</button>
+            <button id="btn-start" class="cta-btn">DESPEGAR<span class="key-label"> [ESPACIO]</span></button>
+            <button id="btn-gallery" class="secondary-btn">VER GALERÍA</button>
           </div>
         </div>
       </div>
@@ -121,7 +121,7 @@
       <div id="overlay-gallery" class="screen-overlay hidden">
         <div class="overlay-card gallery-card">
           <div class="gallery-header">
-            <h2>ARCHIVO CÓSMICO — TODOS LOS ASSETS (V1 + V2 + V3)</h2>
+            <h2>GALERÍA CÓSMICA</h2>
             <button id="btn-close-gallery" class="pixel-btn">CERRAR [ESC]</button>
           </div>
           <div id="gallery-content"></div>
@@ -162,7 +162,7 @@
           </div>
           <p id="new-record-msg" class="new-record hidden">★ ¡NUEVO RÉCORD DEL MULTIVERSO! ★</p>
           <div class="btn-row">
-            <button id="btn-retry" class="cta-btn">REINTENTAR [ESPACIO]</button>
+            <button id="btn-retry" class="cta-btn">REINTENTAR<span class="key-label"> [ESPACIO]</span></button>
             <button id="btn-hangar-over" class="pixel-btn large">CAMBIAR NAVE</button>
           </div>
         </div>

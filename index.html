@@ -1,747 +1,148 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RETRO ARCADE MULTIVERSO — Selector de Versiones</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg-void: #040712;
-      --card-bg: rgba(10, 17, 36, 0.92);
-      --cyan: #22d3ee;
-      --teal: #2dd4bf;
-      --gold: #facc15;
-      --orange: #fb923c;
-      --pink: #f472b6;
-      --violet: #a855f7;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --font-pixel: "Press Start 2P", "Courier New", monospace;
-      --font-retro: "VT323", "Courier New", monospace;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html, body {
-      min-height: 100%;
-      background: var(--bg-void);
-      color: var(--text);
-      font-family: var(--font-pixel);
-      overflow-x: hidden;
-    }
-
-    #bg-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      image-rendering: pixelated;
-    }
-
-    .crt-lines {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background: repeating-linear-gradient(
-        to bottom,
-        rgba(255, 255, 255, 0) 0px,
-        rgba(255, 255, 255, 0) 2px,
-        rgba(0, 0, 0, 0.14) 3px,
-        rgba(0, 0, 0, 0.14) 4px
-      );
-    }
-
-    .launcher {
-      position: relative;
-      z-index: 2;
-      max-width: 1180px;
-      min-height: 100vh;
-      margin: 0 auto;
-      padding: 20px 20px 26px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 18px;
-    }
-
-    .hero {
-      text-align: center;
-      max-width: 860px;
-    }
-
-    .coin-pill {
-      display: inline-block;
-      font-size: 8.5px;
-      letter-spacing: 1.4px;
-      color: var(--gold);
-      background: rgba(250, 204, 21, 0.1);
-      border: 1.5px solid rgba(250, 204, 21, 0.45);
-      border-radius: 999px;
-      padding: 6px 14px;
-      margin-bottom: 10px;
-      box-shadow: 0 0 14px rgba(250, 204, 21, 0.2);
-    }
-
-    h1 {
-      font-size: clamp(20px, 3.2vw, 32px);
-      line-height: 1.32;
-      color: #fff;
-      text-shadow: 0 4px 0 #1e3a8a, 0 0 22px rgba(34, 211, 238, 0.55);
-      margin-bottom: 8px;
-    }
-
-    h1 span {
-      background: linear-gradient(90deg, #2dd4bf, #facc15, #f472b6);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      text-shadow: none;
-    }
-
-    .hero-sub {
-      font-family: var(--font-retro);
-      font-size: 21px;
-      line-height: 1.2;
-      color: #cbd5e1;
-    }
-
-    .cards-grid {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-      align-items: stretch;
-    }
-
-    .game-card {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      background: var(--card-bg);
-      border: 2.5px solid #283a61;
-      border-radius: 14px;
-      padding: 14px 16px;
-      text-decoration: none;
-      color: inherit;
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-      overflow: hidden;
-    }
-
-    .game-card:hover,
-    .game-card.focused {
-      transform: translateY(-5px);
-      border-color: var(--cyan);
-      box-shadow: 0 0 26px rgba(34, 211, 238, 0.32), 0 16px 38px rgba(0, 0, 0, 0.65);
-    }
-
-    .game-card.featured {
-      border-color: rgba(45, 212, 191, 0.8);
-      background: linear-gradient(180deg, rgba(11, 30, 44, 0.95) 0%, rgba(8, 16, 32, 0.96) 100%);
-      box-shadow: 0 0 26px rgba(45, 212, 191, 0.28), 0 14px 36px rgba(0, 0, 0, 0.65);
-    }
-
-    .game-card.featured:hover,
-    .game-card.featured.focused {
-      border-color: var(--gold);
-      box-shadow: 0 0 34px rgba(45, 212, 191, 0.45), 0 18px 42px rgba(0, 0, 0, 0.72);
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .ver-badge {
-      font-size: 7.5px;
-      padding: 4px 8px;
-      border-radius: 4px;
-      background: rgba(56, 189, 248, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.5);
-      color: var(--cyan);
-    }
-
-    .ver-badge.v2 {
-      background: rgba(244, 114, 182, 0.16);
-      border-color: rgba(244, 114, 182, 0.5);
-      color: var(--pink);
-    }
-
-    .ver-badge.v3 {
-      background: rgba(168, 85, 247, 0.22);
-      border-color: rgba(168, 85, 247, 0.6);
-      color: #e9d5ff;
-    }
-
-    .ver-badge.v4 {
-      background: linear-gradient(90deg, rgba(45, 212, 191, 0.26), rgba(250, 204, 21, 0.25));
-      border-color: var(--teal);
-      color: var(--gold);
-      box-shadow: 0 0 10px rgba(45, 212, 191, 0.35);
-    }
-
-    .key-hint {
-      font-size: 7px;
-      color: var(--muted);
-    }
-
-    .card-body-split {
-      display: grid;
-      grid-template-columns: 210px 1fr;
-      gap: 14px;
-      align-items: center;
-      flex: 1;
-      margin-bottom: 10px;
-    }
-
-    .preview-frame {
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 2px solid #1e2d4f;
-      background: #060a16;
-    }
-
-    .game-card.featured .preview-frame {
-      border-color: rgba(45, 212, 191, 0.65);
-    }
-
-    .preview-frame canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-    }
-
-    .card-info {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .card-title {
-      font-size: 12.5px;
-      line-height: 1.35;
-      color: #fff;
-    }
-
-    .game-card.featured .card-title {
-      color: var(--teal);
-      text-shadow: 0 0 12px rgba(45, 212, 191, 0.45);
-    }
-
-    .card-desc {
-      font-family: var(--font-retro);
-      font-size: 18px;
-      line-height: 1.18;
-      color: #cbd5e1;
-    }
-
-    .tags-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-top: 2px;
-    }
-
-    .tag {
-      font-size: 6.5px;
-      padding: 3.5px 6px;
-      border-radius: 4px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid #334155;
-      color: #93c5fd;
-    }
-
-    .game-card.featured .tag {
-      border-color: rgba(45, 212, 191, 0.55);
-      color: #99f6e4;
-    }
-
-    .card-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding-top: 9px;
-      border-top: 1px solid #1e2d4f;
-    }
-
-    .hi-box {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-    }
-
-    .hi-box span {
-      font-size: 6.5px;
-      color: var(--muted);
-    }
-
-    .hi-box strong {
-      font-size: 10px;
-      color: var(--gold);
-    }
-
-    .play-pill {
-      font-size: 8.5px;
-      padding: 8px 13px;
-      border-radius: 6px;
-      background: #172546;
-      border: 2px solid var(--cyan);
-      color: var(--cyan);
-      transition: all 0.14s ease;
-    }
-
-    .game-card:hover .play-pill,
-    .game-card.focused .play-pill {
-      background: var(--cyan);
-      color: #050814;
-    }
-
-    .game-card.featured .play-pill {
-      background: linear-gradient(180deg, #2dd4bf 0%, #0284c7 100%);
-      border-color: #99f6e4;
-      color: #04101f;
-      box-shadow: 0 0 14px rgba(45, 212, 191, 0.5);
-    }
-
-    .footer-bar {
-      font-family: var(--font-retro);
-      font-size: 19px;
-      color: #94a3b8;
-      text-align: center;
-      background: rgba(9, 15, 31, 0.82);
-      border: 1px solid #223357;
-      border-radius: 999px;
-      padding: 6px 18px;
-    }
-
-    .footer-bar kbd {
-      font-family: var(--font-pixel);
-      font-size: 7.5px;
-      padding: 2px 5px;
-      background: #1e293b;
-      border: 1px solid #475569;
-      border-radius: 3px;
-      color: var(--gold);
-    }
-
-    @media (max-width: 980px) {
-      .cards-grid {
-        grid-template-columns: 1fr;
-        max-width: 600px;
-      }
-    }
-
-    @media (max-width: 560px) {
-      .card-body-split {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09061c">
+  <title>Astro Arcade Multiverso — Retro Arcade</title>
+  <link rel="icon" href="assets/alien.svg">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="launcher.css">
+  <script defer src="arcade.js"></script>
+  <script defer src="variante_juego_02/assets.js"></script>
+  <script defer src="variante_juego_03/assets.js"></script>
+  <script defer src="previews.js"></script>
+  <script defer src="launcher.js"></script>
 </head>
 <body>
-  <canvas id="bg-canvas"></canvas>
-  <div class="crt-lines"></div>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="cup" viewBox="0 0 16 16">
+      <path fill="currentColor" fill-rule="evenodd" d="M4 1h8v1h3v4h-1v1h-1v1h-2v1h-1v1H9v2h2v1h1v2H4v-2h1v-1h2v-2H6V9H5V8H3V7H2V6H1V2h3zM2 3v2h1v1h1V3zm10 0v3h1V5h1V3z"/>
+      <path fill="#fff9be" d="M5 2h2v4H6V5H5z"/><path fill="#c87b12" d="M4 14h8v1H4zm6-9h1v2h-1z"/>
+    </symbol>
+    <symbol id="eye" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></g>
+    </symbol>
+    <symbol id="play" viewBox="0 0 12 14">
+      <path fill="currentColor" d="M1 0h2v1h2v2h2v1h2v2h2v2H9v2H7v1H5v2H3v1H1z"/>
+    </symbol>
+  </svg>
 
-  <div class="launcher">
-    <header class="hero">
-      <div class="coin-pill">★ COLECCIÓN RETRO ARCADE 198X • 4 VERSIONES JUGABLES ★</div>
-      <h1>ASTRO ARCADE <span>MULTIVERSO</span></h1>
-      <p class="hero-sub">
-        Elige entre las 2 ediciones clásicas, la <strong>V3 Ultra</strong> o el nuevo <strong>NEBULA CITADEL ZERO (V4)</strong> con nuevos assets, dificultad progresiva y power-ups tácticos.
-      </p>
-    </header>
+  <header>
+    <div class="topbar wrap">
+      <div class="brand"><img src="assets/alien.svg" alt="" width="36" height="28"> RETRO<span>ARCADE</span></div>
+      <nav aria-label="Opciones de la sala">
+        <button id="scores-btn" aria-label="Récords" aria-haspopup="dialog">
+          <svg class="cup" aria-hidden="true"><use href="#cup"/></svg><span>Récords</span>
+        </button>
+        <button id="controls-btn" aria-label="Controles" aria-haspopup="dialog">
+          <svg class="pad" aria-hidden="true" viewBox="0 0 22 16">
+            <path fill="currentColor" d="M4 1h14v1h2v3h1v4h1v5h-1v1h-3v-1h-1v-1h-1v-2H6v2H5v1H4v1H1v-1H0V9h1V5h1V2h2z"/>
+            <path fill="#1e1242" d="M5 4h2v2h2v2H7v2H5V8H3V6h2zm9 3h2v2h-2zm3-3h2v2h-2z"/>
+          </svg><span>Controles</span>
+        </button>
+        <button id="sound" aria-label="Sonido" aria-pressed="true">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+            <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+            <path class="on" d="M16 8.5q3 3.5 0 7M19 5q6 7 0 14"/>
+            <path class="off" d="m16 9 6 6m0-6-6 6"/>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
 
-    <section class="cards-grid" id="cards-grid">
-      <!-- VERSION 1 -->
-      <a class="game-card" data-idx="0" href="astro_pixel_storm.html">
-        <div class="card-top">
-          <span class="ver-badge">VERSIÓN 1 • ORIGINAL</span>
-          <span class="key-hint">TECLA [1]</span>
-        </div>
-        <div class="card-body-split">
-          <div class="preview-frame">
-            <canvas id="preview-v1" width="320" height="200"></canvas>
+  <main>
+    <div class="sky" aria-hidden="true"></div>
+    <h1><img src="assets/titulo.svg" alt="Astro Arcade Multiverso" width="708" height="150"></h1>
+    <section class="wrap" aria-labelledby="selection-title">
+      <h2 id="selection-title">Selecciona un juego</h2>
+      <div class="games">
+        <article class="card v1">
+          <div class="cover">
+            <span class="version">V1</span>
+            <button class="preview" aria-label="Vista previa de Astro Pixel Storm" aria-pressed="false">
+              <svg aria-hidden="true"><use href="#eye"/></svg>
+            </button>
           </div>
-          <div class="card-info">
-            <h2 class="card-title">ASTRO PIXEL STORM</h2>
-            <p class="card-desc">
-              Arcade panorámico 960×600 con Interceptor clásico, medusas rojas y áureas, Bomba Nova y Estación Jefe Kronos.
-            </p>
-            <div class="tags-list">
-              <span class="tag">PANORÁMICO</span>
-              <span class="tag">BOMBA NOVA</span>
-              <span class="tag">KRONOS</span>
-            </div>
+          <div class="details">
+            <h3>Astro Pixel Storm</h3>
+            <p>Pilota el Interceptor y destruye a Kronos con la Bomba Nova.</p>
+            <div class="record"><svg class="cup" aria-hidden="true"><use href="#cup"/></svg>Récord <strong>000000</strong></div>
+            <a href="astro_pixel_storm.html" aria-label="Jugar a Astro Pixel Storm"><svg aria-hidden="true"><use href="#play"/></svg>Jugar</a>
           </div>
-        </div>
-        <div class="card-footer">
-          <div class="hi-box">
-            <span>RÉCORD</span>
-            <strong id="hi-v1">000000</strong>
+        </article>
+        <article class="card v2">
+          <div class="cover">
+            <span class="version">V2</span>
+            <button class="preview" aria-label="Vista previa de Astro Vanguardia" aria-pressed="false">
+              <svg aria-hidden="true"><use href="#eye"/></svg>
+            </button>
           </div>
-          <span class="play-pill">JUGAR ▶</span>
-        </div>
-      </a>
-
-      <!-- VERSION 2 -->
-      <a class="game-card" data-idx="1" href="variante_juego_01/ai_studio_code.html">
-        <div class="card-top">
-          <span class="ver-badge v2">VERSIÓN 2 • VARIANTE 01</span>
-          <span class="key-hint">TECLA [2]</span>
-        </div>
-        <div class="card-body-split">
-          <div class="preview-frame">
-            <canvas id="preview-v2" width="320" height="200"></canvas>
+          <div class="details">
+            <h3>Astro Vanguardia</h3>
+            <p>Esquiva medusas y protege tu escudo en este arcade vertical.</p>
+            <div class="record"><svg class="cup" aria-hidden="true"><use href="#cup"/></svg>Récord <strong>000000</strong></div>
+            <a href="variante_juego_01/ai_studio_code.html" aria-label="Jugar a Astro Vanguardia"><svg aria-hidden="true"><use href="#play"/></svg>Jugar</a>
           </div>
-          <div class="card-info">
-            <h2 class="card-title">ASTRO VANGUARDIA</h2>
-            <p class="card-desc">
-              Cabina vertical 3:4 con barra de escudo HP, planetas pixel-art AI/ML &amp; GEN AI y Estación Dreadnought.
-            </p>
-            <div class="tags-list">
-              <span class="tag">VERTICAL 3:4</span>
-              <span class="tag">PLANETAS AI/ML</span>
-              <span class="tag">DREADNOUGHT</span>
-            </div>
+        </article>
+        <article class="card v3">
+          <div class="cover">
+            <span class="version">V3</span>
+            <button class="preview" aria-label="Vista previa de Astro Cosmos Ultra" aria-pressed="false">
+              <svg aria-hidden="true"><use href="#eye"/></svg>
+            </button>
           </div>
-        </div>
-        <div class="card-footer">
-          <div class="hi-box">
-            <span>RÉCORD</span>
-            <strong id="hi-v2">000000</strong>
+          <div class="details">
+            <h3>Astro Cosmos Ultra</h3>
+            <p>Elige una de cuatro naves y activa la Hiper-Carga.</p>
+            <div class="record"><svg class="cup" aria-hidden="true"><use href="#cup"/></svg>Récord <strong>000000</strong></div>
+            <a href="variante_juego_02/index.html" aria-label="Jugar a Astro Cosmos Ultra"><svg aria-hidden="true"><use href="#play"/></svg>Jugar</a>
           </div>
-          <span class="play-pill">JUGAR ▶</span>
-        </div>
-      </a>
-
-      <!-- VERSION 3 -->
-      <a class="game-card" data-idx="2" href="variante_juego_02/index.html">
-        <div class="card-top">
-          <span class="ver-badge v3">VERSIÓN 3 • FUSIÓN ULTRA</span>
-          <span class="key-hint">TECLA [3]</span>
-        </div>
-        <div class="card-body-split">
-          <div class="preview-frame">
-            <canvas id="preview-v3" width="320" height="200"></canvas>
+        </article>
+        <article class="card v4">
+          <div class="cover">
+            <span class="version">V4</span>
+            <button class="preview" aria-label="Vista previa de Nebula Citadel Zero" aria-pressed="false">
+              <svg aria-hidden="true"><use href="#eye"/></svg>
+            </button>
           </div>
-          <div class="card-info">
-            <h2 class="card-title">ASTRO COSMOS ULTRA</h2>
-            <p class="card-desc">
-              Fusión de V1 + V2 + nuevos assets: 4 naves, 10 enemigos, 3 megajefes, soles, estaciones y robots cósmicos.
-            </p>
-            <div class="tags-list">
-              <span class="tag">4 NAVES</span>
-              <span class="tag">SOLES &amp; ROBOTS</span>
-              <span class="tag">HIPER-CARGA</span>
-            </div>
+          <div class="details">
+            <h3>Nebula Citadel Zero</h3>
+            <p>Usa el pulso PEM, el escudo o el salto de fase para sobrevivir.</p>
+            <div class="record"><svg class="cup" aria-hidden="true"><use href="#cup"/></svg>Récord <strong>000000</strong></div>
+            <a href="variante_juego_03/index.html" aria-label="Jugar a Nebula Citadel Zero"><svg aria-hidden="true"><use href="#play"/></svg>Jugar</a>
           </div>
-        </div>
-        <div class="card-footer">
-          <div class="hi-box">
-            <span>RÉCORD</span>
-            <strong id="hi-v3">000000</strong>
-          </div>
-          <span class="play-pill">JUGAR V3 ▶</span>
-        </div>
-      </a>
-
-      <!-- VERSION 4 (NEW FEATURED) -->
-      <a class="game-card featured focused" data-idx="3" href="variante_juego_03/index.html">
-        <div class="card-top">
-          <span class="ver-badge v4">★ VERSIÓN 4 • NUEVA TÁCTICA ★</span>
-          <span class="key-hint">TECLA [4]</span>
-        </div>
-        <div class="card-body-split">
-          <div class="preview-frame">
-            <canvas id="preview-v4" width="320" height="200"></canvas>
-          </div>
-          <div class="card-info">
-            <h2 class="card-title">NEBULA CITADEL ZERO</h2>
-            <p class="card-desc">
-              3 naves con habilidad propia (PEM, Aegis, Fase), 7 enemigos inéditos, 3 nuevos jefes, agujero negro y dificultad progresiva con power-ups limitados y tácticos.
-            </p>
-            <div class="tags-list">
-              <span class="tag">CURVA PROGRESIVA</span>
-              <span class="tag">POWER-UPS TÁCTICOS</span>
-              <span class="tag">AGUJERO NEGRO</span>
-            </div>
-          </div>
-        </div>
-        <div class="card-footer">
-          <div class="hi-box">
-            <span>RÉCORD</span>
-            <strong id="hi-v4">000000</strong>
-          </div>
-          <span class="play-pill">JUGAR V4 ★</span>
-        </div>
-      </a>
+        </article>
+      </div>
     </section>
-
-    <footer class="footer-bar">
-      Usa <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> y <kbd>ENTER</kbd> o pulsa <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> • Vuelve aquí desde cualquier juego con <strong>◀ MENÚ</strong>.
+    <footer>
+      <span><kbd>←</kbd><kbd>→</kbd> Seleccionar</span>
+      <span><kbd>Enter</kbd> Jugar</span>
+      <span><kbd>1</kbd>–<kbd>4</kbd> Acceso directo</span>
     </footer>
-  </div>
+  </main>
 
-  <!-- Load V3 & V4 asset packs for live cabinet previews -->
-  <script src="variante_juego_02/assets.js"></script>
-  <script src="variante_juego_03/assets.js"></script>
-  <script>
-    (() => {
-      'use strict';
-      const A = window.ASTRO_ASSETS;
-      const N = window.NEBULA_ASSETS;
-
-      // Saved high scores for all 4 versions
-      document.getElementById('hi-v1').textContent = String(Number(localStorage.getItem('astro_pixel_storm_highscore_v1') || 0)).padStart(6, '0');
-      document.getElementById('hi-v2').textContent = String(Number(localStorage.getItem('astro_vanguardia_hi') || 0)).padStart(6, '0');
-      document.getElementById('hi-v3').textContent = String(Number(localStorage.getItem('astro_cosmos_ultra_highscore_v3') || 0)).padStart(6, '0');
-      document.getElementById('hi-v4').textContent = String(Number(localStorage.getItem('nebula_citadel_zero_highscore_v4') || 0)).padStart(6, '0');
-
-      const cards = Array.from(document.querySelectorAll('.game-card'));
-      let selected = 3; // focus newest Version 4
-
-      function setSelected(idx) {
-        selected = (idx + cards.length) % cards.length;
-        cards.forEach((c, i) => c.classList.toggle('focused', i === selected));
-      }
-
-      cards.forEach((card, i) => {
-        card.addEventListener('mouseenter', () => setSelected(i));
-      });
-
-      window.addEventListener('keydown', (e) => {
-        if (e.code === 'ArrowRight' || e.code === 'KeyD') setSelected(selected + 1);
-        else if (e.code === 'ArrowLeft' || e.code === 'KeyA') setSelected(selected - 1);
-        else if (e.code === 'ArrowDown' || e.code === 'KeyS') setSelected(selected + 2);
-        else if (e.code === 'ArrowUp' || e.code === 'KeyW') setSelected(selected - 2);
-        else if (e.code === 'Digit1') window.location.href = cards[0].getAttribute('href');
-        else if (e.code === 'Digit2') window.location.href = cards[1].getAttribute('href');
-        else if (e.code === 'Digit3') window.location.href = cards[2].getAttribute('href');
-        else if (e.code === 'Digit4') window.location.href = cards[3].getAttribute('href');
-        else if (e.code === 'Enter' || e.code === 'Space') {
-          e.preventDefault();
-          window.location.href = cards[selected].getAttribute('href');
-        }
-      });
-
-      // Ambient Starfield
-      const bgCanvas = document.getElementById('bg-canvas');
-      const bgCtx = bgCanvas.getContext('2d');
-      let bw = 0;
-      let bh = 0;
-      const bgStars = Array.from({ length: 120 }, () => ({
-        x: Math.random(),
-        y: Math.random(),
-        spd: 0.014 + Math.random() * 0.048,
-        sz: Math.random() < 0.25 ? 3 : 2,
-        col: ['#ffffff', '#93c5fd', '#fde047', '#f472b6', '#2dd4bf'][Math.floor(Math.random() * 5)],
-        ph: Math.random() * 6.28
-      }));
-
-      function resizeBg() {
-        bw = bgCanvas.width = window.innerWidth;
-        bh = bgCanvas.height = window.innerHeight;
-        bgCtx.imageSmoothingEnabled = false;
-      }
-      window.addEventListener('resize', resizeBg);
-      resizeBg();
-
-      const ctx1 = document.getElementById('preview-v1').getContext('2d');
-      const ctx2 = document.getElementById('preview-v2').getContext('2d');
-      const ctx3 = document.getElementById('preview-v3').getContext('2d');
-      const ctx4 = document.getElementById('preview-v4').getContext('2d');
-      [ctx1, ctx2, ctx3, ctx4].forEach((c) => { c.imageSmoothingEnabled = false; });
-
-      function drawScaled(ctx, img, cx, cy, scale) {
-        const w = Math.round(img.width * scale);
-        const h = Math.round(img.height * scale);
-        ctx.drawImage(img, Math.round(cx - w / 2), Math.round(cy - h / 2), w, h);
-      }
-
-      function renderPreviewV1(t) {
-        const W = 320, H = 200;
-        const g = ctx1.createLinearGradient(0, 0, 0, H);
-        g.addColorStop(0, '#09152b');
-        g.addColorStop(1, '#1c2026');
-        ctx1.fillStyle = g;
-        ctx1.fillRect(0, 0, W, H);
-        for (let i = 0; i < 22; i++) {
-          ctx1.fillStyle = i % 3 === 0 ? '#f472b6' : '#cbd5e1';
-          ctx1.fillRect((i * 47) % W, ((i * 31 + t * (16 + (i % 4) * 8)) % H), 2, 2);
-        }
-        drawScaled(ctx1, A.PLANETS[7].canvas, 62, 68, 0.54);
-        ctx1.save();
-        ctx1.globalAlpha = 0.72;
-        drawScaled(ctx1, A.STATIONS[0].canvas, 250, 56 + Math.sin(t * 1.4) * 4, 0.54);
-        ctx1.restore();
-        const f = Math.floor(t * 4) % 2;
-        const sway = Math.sin(t * 1.8) * 18;
-        drawScaled(ctx1, f ? A.SPRITES.redJelly0 : A.SPRITES.redJelly1, 115 + sway, 68, 0.7);
-        drawScaled(ctx1, f ? A.SPRITES.goldJelly0 : A.SPRITES.goldJelly1, 165 + sway, 62, 0.7);
-        drawScaled(ctx1, A.SPRITES.ufo, 215 + sway, 72, 0.7);
-        const sx = 160 + Math.sin(t * 1.5) * 60;
-        const ly = 148 - ((t * 190) % 95);
-        ctx1.fillStyle = '#3b82f6';
-        ctx1.fillRect(sx - 10, ly, 3, 12);
-        ctx1.fillRect(sx + 7, ly, 3, 12);
-        drawScaled(ctx1, A.SHIPS.interceptor.sprite, sx, 162, 0.76);
-      }
-
-      function renderPreviewV2(t) {
-        const W = 320, H = 200;
-        ctx2.fillStyle = '#050814';
-        ctx2.fillRect(0, 0, W, H);
-        const cx0 = 85, cw = 150;
-        const g = ctx2.createLinearGradient(0, 0, 0, H);
-        g.addColorStop(0, '#091833');
-        g.addColorStop(1, '#18181b');
-        ctx2.fillStyle = g;
-        ctx2.fillRect(cx0, 0, cw, H);
-        ctx2.strokeStyle = '#f59e0b';
-        ctx2.lineWidth = 2;
-        ctx2.strokeRect(cx0, 1, cw, H - 2);
-        ctx2.save();
-        ctx2.beginPath();
-        ctx2.rect(cx0 + 1, 1, cw - 2, H - 2);
-        ctx2.clip();
-        for (let i = 0; i < 16; i++) {
-          ctx2.fillStyle = i % 4 === 0 ? '#f472b6' : '#e2e8f0';
-          ctx2.fillRect(cx0 + 8 + (i * 23) % (cw - 16), (i * 29 + t * 24) % H, 2, 2);
-        }
-        drawScaled(ctx2, A.PLANETS[0].canvas, cx0 + 36, 62, 0.5);
-        drawScaled(ctx2, A.STATIONS[1].canvas, cx0 + 118, 96, 0.42);
-        drawScaled(ctx2, A.SPRITES.bossDreadnought, cx0 + cw / 2 + Math.sin(t * 1.4) * 20, 48, 0.45);
-        const sx = cx0 + cw / 2 + Math.cos(t * 1.7) * 38;
-        drawScaled(ctx2, A.SHIPS.vanguard.sprite, sx, 166, 0.72);
-        ctx2.restore();
-      }
-
-      function renderPreviewV3(t) {
-        const W = 320, H = 200;
-        const g = ctx3.createLinearGradient(0, 0, 0, H);
-        g.addColorStop(0, '#090924');
-        g.addColorStop(0.55, '#13133b');
-        g.addColorStop(1, '#0c1c2e');
-        ctx3.fillStyle = g;
-        ctx3.fillRect(0, 0, W, H);
-        ctx3.save();
-        ctx3.globalAlpha = 0.75;
-        drawScaled(ctx3, A.NEBULAE[0], 110, 95, 0.6);
-        ctx3.restore();
-        drawScaled(ctx3, A.SUNS[0].canvas, 272, 46, 0.45 + Math.sin(t * 2) * 0.015);
-        for (let i = 0; i < 24; i++) {
-          ctx3.fillStyle = i % 3 === 0 ? '#67e8f9' : (i % 3 === 1 ? '#fde047' : '#ffffff');
-          ctx3.fillRect((i * 41) % W, ((i * 23 + t * (18 + (i % 4) * 7)) % H), 2, 2);
-        }
-        drawScaled(ctx3, A.PLANETS[1].canvas, 56, 62, 0.48);
-        drawScaled(ctx3, A.STATIONS[2].canvas, 178, 52 + Math.sin(t * 1.2) * 3, 0.42);
-        ctx3.save();
-        ctx3.globalAlpha = 0.88;
-        drawScaled(ctx3, A.COSMIC_ROBOTS[0].canvas, 266, 134 + Math.sin(t * 1.8) * 5, 0.55);
-        ctx3.restore();
-        const f = Math.floor(t * 4.5) % 2;
-        const sway = Math.sin(t * 2) * 18;
-        drawScaled(ctx3, f ? A.SPRITES.plasmaJelly0 : A.SPRITES.plasmaJelly1, 108 + sway, 98, 0.65);
-        drawScaled(ctx3, f ? A.SPRITES.mechBot0 : A.SPRITES.mechBot1, 166 + sway, 94, 0.65);
-        const sx = 132 + Math.sin(t * 1.6) * 48;
-        const ly = 148 - ((t * 210) % 90);
-        ctx3.fillStyle = '#facc15';
-        ctx3.fillRect(sx - 9, ly, 3, 12);
-        ctx3.fillRect(sx + 6, ly, 3, 12);
-        drawScaled(ctx3, A.SHIPS.valkyrie.sprite, sx, 166, 0.7);
-      }
-
-      function renderPreviewV4(t) {
-        const W = 320, H = 200;
-        const g = ctx4.createLinearGradient(0, 0, 0, H);
-        g.addColorStop(0, '#070414');
-        g.addColorStop(0.55, '#0b1e34');
-        g.addColorStop(1, '#120a21');
-        ctx4.fillStyle = g;
-        ctx4.fillRect(0, 0, W, H);
-        ctx4.save();
-        ctx4.globalAlpha = 0.72;
-        drawScaled(ctx4, N.NEBULAE[1], 110, 105, 0.58);
-        ctx4.restore();
-        // Pixel Black Hole + Aurora Ice Planet + Jade Guardian Robot!
-        drawScaled(ctx4, N.CELESTIALS[2].canvas, 248, 56, 0.58 + Math.sin(t * 1.8) * 0.015);
-        drawScaled(ctx4, N.PLANETS[0].canvas, 54, 62, 0.45);
-        ctx4.save();
-        ctx4.globalAlpha = 0.85;
-        drawScaled(ctx4, N.ROBOTS[1].canvas, 266, 146 + Math.sin(t * 1.7) * 4, 0.62);
-        ctx4.restore();
-
-        for (let i = 0; i < 24; i++) {
-          ctx4.fillStyle = i % 3 === 0 ? '#2dd4bf' : (i % 3 === 1 ? '#fde047' : '#ffffff');
-          ctx4.fillRect((i * 37) % W, ((i * 29 + t * (16 + (i % 4) * 6)) % H), 2, 2);
-        }
-
-        // New V4 Enemies + Boss Solaris
-        const f = Math.floor(t * 4.2) % 2;
-        const sway = Math.sin(t * 1.7) * 16;
-        drawScaled(ctx4, N.SPRITES.bossSolaris, 152 + sway * 0.6, 52, 0.48);
-        drawScaled(ctx4, f ? N.SPRITES.crabGuard0 : N.SPRITES.crabGuard1, 96 + sway, 102, 0.68);
-        drawScaled(ctx4, f ? N.SPRITES.voidSquid0 : N.SPRITES.voidSquid1, 154 + sway, 106, 0.68);
-        drawScaled(ctx4, f ? N.SPRITES.hexTurret0 : N.SPRITES.hexTurret1, 206 + sway, 102, 0.66);
-
-        // Halcón MK-IV + Pulse Lasers
-        const sx = 148 + Math.sin(t * 1.5) * 52;
-        const ly = 148 - ((t * 200) % 90);
-        ctx4.fillStyle = '#38bdf8';
-        ctx4.fillRect(sx - 9, ly, 3, 12);
-        ctx4.fillRect(sx + 6, ly, 3, 12);
-        drawScaled(ctx4, N.SHIPS.falcon.sprite, sx, 166, 0.72);
-      }
-
-      let last = performance.now();
-      let elapsed = 0;
-      function tick(now) {
-        requestAnimationFrame(tick);
-        const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
-        last = now;
-        elapsed += dt;
-
-        const g = bgCtx.createLinearGradient(0, 0, 0, bh);
-        g.addColorStop(0, '#050817');
-        g.addColorStop(0.5, '#0b1229');
-        g.addColorStop(1, '#070b18');
-        bgCtx.fillStyle = g;
-        bgCtx.fillRect(0, 0, bw, bh);
-
-        for (const s of bgStars) {
-          s.y += s.spd * dt;
-          if (s.y > 1) { s.y = 0; s.x = Math.random(); }
-          bgCtx.globalAlpha = 0.45 + 0.55 * Math.sin(elapsed * 2.5 + s.ph);
-          bgCtx.fillStyle = s.col;
-          bgCtx.fillRect(Math.round(s.x * bw), Math.round(s.y * bh), s.sz, s.sz);
-        }
-        bgCtx.globalAlpha = 1;
-
-        renderPreviewV1(elapsed);
-        renderPreviewV2(elapsed);
-        renderPreviewV3(elapsed);
-        renderPreviewV4(elapsed);
-      }
-      requestAnimationFrame(tick);
-    })();
-  </script>
+  <dialog id="scores" aria-labelledby="scores-title">
+    <form method="dialog"><button aria-label="Cerrar">×</button></form>
+    <h2 id="scores-title">Mis récords</h2>
+    <p>Mejor puntuación de cada juego en este navegador.</p>
+    <ol></ol>
+  </dialog>
+  <dialog id="controls" aria-labelledby="controls-title">
+    <form method="dialog"><button aria-label="Cerrar">×</button></form>
+    <h2 id="controls-title">Controles</h2>
+    <p>Pulsa el ojo para ver una partida de muestra. Elige <b>Jugar</b> para abrir el juego.</p>
+    <dl>
+      <div><dt>Mover la nave</dt><dd><kbd>WASD</kbd> o flechas</dd></div>
+      <div><dt>Iniciar o disparar</dt><dd><kbd>Espacio</kbd></dd></div>
+      <div><dt>Disparo automático</dt><dd><kbd>F</kbd></dd></div>
+      <div><dt>Pausa y reanudación</dt><dd><kbd>P</kbd> o <kbd>Esc</kbd></dd></div>
+      <div><dt>Sonido</dt><dd><kbd>M</kbd></dd></div>
+      <div><dt>Bomba Nova · V1, V3 y V4</dt><dd><kbd>X</kbd></dd></div>
+      <div><dt>Hiper-Carga · V3 / Táctica · V4</dt><dd><kbd>E</kbd></dd></div>
+    </dl>
+    <p>También puedes arrastrar la nave con el ratón o el dedo. En pantalla táctil, usa los botones del juego.</p>
+  </dialog>
 </body>
 </html>

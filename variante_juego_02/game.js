@@ -59,7 +59,7 @@
   const btnTouchHyper = document.getElementById('btn-touch-hyper');
   const crtOverlay = document.getElementById('crt-overlay');
 
-  const STORAGE_KEY = 'astro_cosmos_ultra_highscore_v3';
+  const VERSION = 3;
 
   // =========================================================================
   // 1. ENHANCED RETRO CHIPTUNE AUDIO SYNTH
@@ -257,7 +257,7 @@
     biomeIndex: 0,
     manualBiome: false,
     score: 0,
-    highScore: Number(localStorage.getItem(STORAGE_KEY) || 0),
+    highScore: Arcade.best(VERSION),
     wave: 1,
     combo: 1,
     comboTimer: 0,
@@ -431,6 +431,7 @@
       card.type = 'button';
       card.className = `ship-card ${state.selectedShipId === key ? 'selected' : ''}`;
       card.dataset.ship = key;
+      card.setAttribute('aria-pressed', state.selectedShipId === key);
 
       const makePips = (val) => {
         let html = '<div class="pips">';
@@ -465,6 +466,7 @@
         state.selectedShipId = key;
         document.querySelectorAll('.ship-card').forEach((el) => {
           el.classList.toggle('selected', el.dataset.ship === key);
+          el.setAttribute('aria-pressed', el.dataset.ship === key);
         });
         audio.unlock();
         audio.hit();
@@ -742,7 +744,7 @@
   // =========================================================================
   function updateHud() {
     hudScore.textContent = String(state.score).padStart(6, '0');
-    hudHigh.textContent = String(state.highScore).padStart(6, '0');
+    hudHigh.textContent = String(Math.max(state.score, state.highScore)).padStart(6, '0');
     hudWave.textContent = String(state.wave).padStart(2, '0');
     hudCombo.textContent = `x${state.combo}`;
 
@@ -781,6 +783,7 @@
     const shipCfg = A.SHIPS[state.selectedShipId] || A.SHIPS.valkyrie;
 
     state.mode = 'playing';
+    pointer.active = pointer.firing = pointer.tap = false;
     state.score = 0;
     state.wave = 1;
     state.combo = 1;
@@ -830,6 +833,7 @@
 
   function togglePause() {
     if (state.mode === 'playing') {
+      pointer.firing = pointer.tap = false;
       state.mode = 'paused';
       overlayPause.classList.remove('hidden');
     } else if (state.mode === 'paused') {
@@ -844,7 +848,7 @@
     let isNew = false;
     if (state.score > state.highScore) {
       state.highScore = state.score;
-      localStorage.setItem(STORAGE_KEY, String(state.highScore));
+      Arcade.saveBest(VERSION, state.highScore);
       isNew = true;
     }
     finalScoreEl.textContent = state.score.toLocaleString('es-ES');
@@ -995,7 +999,6 @@
     state.comboTimer = 2.8;
     const gained = baseScore * state.combo;
     state.score += gained;
-    if (state.score > state.highScore) state.highScore = state.score;
     state.hyperEnergy = Math.min(100, state.hyperEnergy + 6.5);
     addFloatingText(x, y, `+${gained}${state.combo > 1 ? ` x${state.combo}` : ''}`, color);
     if (state.combo < 6) state.combo++;
@@ -1196,7 +1199,8 @@
 
     // Firing
     if (player.fireCooldown > 0) player.fireCooldown -= dt;
-    if ((state.autoFire || keys['Space'] || keys['KeyZ']) && player.fireCooldown <= 0) {
+    if ((state.autoFire || pointer.firing || pointer.tap || keys['Space'] || keys['KeyZ']) && player.fireCooldown <= 0) {
+      pointer.tap = false;
       firePlayerWeapons();
     }
 
@@ -1959,13 +1963,16 @@
   }
 
   window.addEventListener('keydown', (e) => {
-    keys[e.code] = true;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (state.mode !== 'playing' && e.code === 'Space' && e.target.matches('button:not(.ship-card)')) return;
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
       e.preventDefault();
     }
+    if (e.repeat) return;
+    keys[e.code] = true;
 
     if (e.code === 'Escape' && !overlayGallery.classList.contains('hidden')) {
-      overlayGallery.classList.add('hidden');
+      btnCloseGallery.click();
       return;
     }
 
@@ -1992,31 +1999,11 @@
 
   window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
-  function updatePointerPos(clientX, clientY) {
-    const rect = canvas.getBoundingClientRect();
-    pointer.x = ((clientX - rect.left) / rect.width) * W;
-    pointer.y = ((clientY - rect.top) / rect.height) * H;
-    pointer.active = true;
-  }
-
-  canvas.addEventListener('mousemove', (e) => { if (state.mode === 'playing') updatePointerPos(e.clientX, e.clientY); });
-  canvas.addEventListener('mousedown', (e) => {
-    audio.unlock();
-    if (state.mode !== 'playing') return;
-    if (e.button === 2) triggerNovaBomb();
-    else {
-      updatePointerPos(e.clientX, e.clientY);
-      if (player.fireCooldown <= 0) firePlayerWeapons();
-    }
+  Arcade.pauseOnBlur(keys, () => {
+    pointer.active = pointer.firing = pointer.tap = false;
+    if (state.mode === 'playing') togglePause();
   });
-  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-  canvas.addEventListener('touchstart', (e) => {
-    audio.unlock();
-    if (state.mode === 'playing' && e.touches[0]) updatePointerPos(e.touches[0].clientX, e.touches[0].clientY);
-  }, { passive: true });
-  canvas.addEventListener('touchmove', (e) => {
-    if (state.mode === 'playing' && e.touches[0]) updatePointerPos(e.touches[0].clientX, e.touches[0].clientY);
-  }, { passive: true });
+  Arcade.bindPilot(canvas, pointer, () => state.mode === 'playing', triggerNovaBomb);
 
   function toggleAutoFire() {
     state.autoFire = !state.autoFire;
@@ -2028,12 +2015,7 @@
     crtOverlay.classList.toggle('off', !state.crtOn);
     btnCrt.classList.toggle('active', state.crtOn);
   }
-  function toggleSound() {
-    audio.enabled = !audio.enabled;
-    if (audio.enabled) audio.unlock();
-    btnSound.textContent = audio.enabled ? 'SFX' : 'MUTE';
-    btnSound.classList.toggle('active', audio.enabled);
-  }
+  const toggleSound = Arcade.bindGameSound(btnSound, audio);
 
   btnStart.addEventListener('click', startNewGame);
   btnRetry.addEventListener('click', startNewGame);
@@ -2045,12 +2027,19 @@
   btnBiome.addEventListener('click', cycleBiome);
   btnAutofire.addEventListener('click', toggleAutoFire);
   btnCrt.addEventListener('click', toggleCrt);
-  btnSound.addEventListener('click', toggleSound);
   btnTouchBomb.addEventListener('click', triggerNovaBomb);
   btnTouchHyper.addEventListener('click', triggerHyperCharge);
 
-  btnGallery.addEventListener('click', () => overlayGallery.classList.remove('hidden'));
-  btnCloseGallery.addEventListener('click', () => overlayGallery.classList.add('hidden'));
+  btnGallery.addEventListener('click', () => {
+    overlayStart.inert = true;
+    overlayGallery.classList.remove('hidden');
+    btnCloseGallery.focus();
+  });
+  btnCloseGallery.addEventListener('click', () => {
+    overlayStart.inert = false;
+    overlayGallery.classList.add('hidden');
+    btnGallery.focus();
+  });
 
   // =========================================================================
   // 10. INIT & MAIN LOOP

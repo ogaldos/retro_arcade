@@ -2,14 +2,15 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEBULA CITADEL ZERO — Edición Táctica V4</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="../assets/alien.svg">
+  <link rel="stylesheet" href="../assets/fonts.css">
+  <link rel="stylesheet" href="../cabinet.css">
+  <script src="../arcade.js"></script>
 </head>
-<body>
+<body class="v4">
   <div class="arcade-shell">
     <!-- Top HUD -->
     <header class="hud-bar">
@@ -46,7 +47,7 @@
           <div id="hud-bombs" class="pip-strip"></div>
         </div>
         <div class="hud-controls">
-          <a href="../index.html" class="pixel-btn menu-btn" title="Volver al Selector de Versiones">◀ MENÚ</a>
+          <a href="../index.html" class="pixel-btn menu-btn" title="Volver al Selector de Versiones">◀︎ MENÚ</a>
           <button id="btn-sector" class="pixel-btn active" title="Cambiar fondo cósmico (B)">SECTOR</button>
           <button id="btn-autofire" class="pixel-btn active" title="Auto-disparo (F)">AUTO: ON</button>
           <button id="btn-crt" class="pixel-btn active" title="Efecto CRT (C)">CRT</button>
@@ -85,22 +86,21 @@
 
       <!-- Touch / Quick Actions -->
       <div class="touch-controls">
-        <button id="btn-touch-skill" class="touch-btn skill" title="Habilidad Táctica de la nave (E)">TÁCTICA [E]</button>
-        <button id="btn-touch-bomb" class="touch-btn" title="Bomba Nova (Shift / X)">NOVA [X]</button>
+        <button id="btn-touch-skill" class="touch-btn skill" title="Habilidad Táctica de la nave (E)">TÁCTICA<span class="key-label"> [E]</span></button>
+        <button id="btn-touch-bomb" class="touch-btn" title="Bomba Nova (Shift / X)">NOVA<span class="key-label"> [X]</span></button>
       </div>
 
       <!-- Start / Hangar Screen -->
       <div id="overlay-start" class="screen-overlay">
         <div class="overlay-card">
-          <div class="marquee-tag">★ VERSIÓN 4 • EDICIÓN TÁCTICA PROGRESIVA ★</div>
+          <div class="marquee-tag">V4 • EDICIÓN TÁCTICA</div>
           <h1 class="game-title">NEBULA CITADEL <span>ZERO</span></h1>
-          <p class="subtitle">
-            Nuevas naves con habilidad propia, enemigos inéditos, 3 megajefes y fondos con agujero negro, astilleros y robots antiguos. Dificultad progresiva oleada a oleada y power-ups escasos pero decisivos.
-          </p>
+          <p class="subtitle">Elige la habilidad de tu nave y reserva tus cargas para las oleadas más difíciles.</p>
 
-          <div class="hangar-title">SELECCIONA TU NAVE TÁCTICA</div>
+          <div class="hangar-title">ELIGE TU NAVE</div>
           <div id="ship-grid" class="ship-grid"></div>
 
+          <p class="touch-help">Desliza el dedo para pilotar. Tu nave dispara automáticamente.</p>
           <div class="controls-grid">
             <div><kbd>WASD</kbd> / <kbd>FLECHAS</kbd> o <kbd>RATÓN</kbd> Pilotar nave</div>
             <div><kbd>ESPACIO</kbd> Despegar / Disparar (<kbd>F</kbd> Auto)</div>
@@ -109,8 +109,8 @@
           </div>
 
           <div class="cta-row">
-            <button id="btn-start" class="cta-btn">INICIAR MISIÓN [ESPACIO]</button>
-            <button id="btn-gallery" class="secondary-btn">GALERÍA DE ASSETS V4</button>
+            <button id="btn-start" class="cta-btn">DESPEGAR<span class="key-label"> [ESPACIO]</span></button>
+            <button id="btn-gallery" class="secondary-btn">VER GALERÍA</button>
           </div>
         </div>
       </div>
@@ -119,7 +119,7 @@
       <div id="overlay-gallery" class="screen-overlay hidden">
         <div class="overlay-card gallery-card">
           <div class="gallery-header">
-            <h2>ARCHIVO NUEVOS ASSETS — NEBULA CITADEL ZERO (V4)</h2>
+            <h2>GALERÍA CÓSMICA</h2>
             <button id="btn-close-gallery" class="pixel-btn">CERRAR [ESC]</button>
           </div>
           <div id="gallery-content"></div>
@@ -160,7 +160,7 @@
           </div>
           <p id="new-record-msg" class="new-record hidden">★ ¡NUEVO RÉCORD TÁCTICO! ★</p>
           <div class="btn-row">
-            <button id="btn-retry" class="cta-btn">REINTENTAR [ESPACIO]</button>
+            <button id="btn-retry" class="cta-btn">REINTENTAR<span class="key-label"> [ESPACIO]</span></button>
             <button id="btn-hangar-over" class="pixel-btn large">CAMBIAR NAVE</button>
           </div>
         </div>

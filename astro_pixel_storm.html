@@ -2,11 +2,8 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ASTRO PIXEL STORM — Arcade Retro</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
   <style>
     .menu-back-link {
@@ -21,8 +18,12 @@
       color: #ffffff !important;
     }
   </style>
+  <link rel="icon" href="assets/alien.svg">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="cabinet.css">
+  <script src="arcade.js"></script>
 </head>
-<body>
+<body class="v1">
   <div class="arcade-shell">
     <!-- Top Arcade Marquee / HUD Bar -->
     <header class="hud-bar">
@@ -55,7 +56,7 @@
           <div id="hud-bombs" class="bombs-strip"></div>
         </div>
         <div class="hud-controls">
-          <a href="index.html" class="pixel-btn menu-back-link" title="Volver al selector de versiones">◀ MENÚ</a>
+          <a href="index.html" class="pixel-btn menu-back-link" title="Volver al selector de versiones">◀︎ MENÚ</a>
           <button id="btn-autofire" class="pixel-btn active" title="Auto-disparo (F)">AUTO: ON</button>
           <button id="btn-crt" class="pixel-btn active" title="Efecto CRT (C)">CRT</button>
           <button id="btn-sound" class="pixel-btn active" title="Sonido / Música (M)">SFX</button>
@@ -93,11 +94,9 @@
       <!-- Start / Title Screen Overlay -->
       <div id="overlay-start" class="screen-overlay">
         <div class="overlay-card">
-          <div class="marquee-tag">1 CRÉDITO • EDICIÓN ARCADE 198X</div>
-          <h1 class="game-title">ASTRO PIXEL<br /><span>STORM</span></h1>
-          <p class="subtitle">
-            Defiende la galaxia entre planetas pixelados y estaciones orbitales contra la flota de medusas cósmicas.
-          </p>
+          <div class="marquee-tag">V1 • ARCADE CLÁSICO</div>
+          <h1 class="game-title">ASTRO PIXEL <span>STORM</span></h1>
+          <p class="subtitle">Destruye la flota de medusas y enfréntate a la estación orbital Kronos.</p>
 
           <div class="enemy-showcase">
             <div class="showcase-item">
@@ -122,6 +121,7 @@
             </div>
           </div>
 
+          <p class="touch-help">Desliza el dedo para pilotar. Tu nave dispara automáticamente.</p>
           <div class="controls-grid">
             <div><kbd>WASD</kbd> / <kbd>FLECHAS</kbd> o <kbd>RATÓN</kbd> Mover nave</div>
             <div><kbd>ESPACIO</kbd> Disparar (o Auto-disparo)</div>
@@ -129,7 +129,7 @@
             <div><kbd>P</kbd> Pausa • <kbd>M</kbd> Sonido • <kbd>C</kbd> CRT</div>
           </div>
 
-          <button id="btn-start" class="cta-btn">DESPEGAR [ESPACIO]</button>
+          <button id="btn-start" class="cta-btn">DESPEGAR<span class="key-label"> [ESPACIO]</span></button>
         </div>
       </div>
 
@@ -165,7 +165,7 @@
             </div>
           </div>
           <p id="new-record-msg" class="new-record hidden">★ ¡NUEVO RÉCORD GALÁCTICO! ★</p>
-          <button id="btn-retry" class="cta-btn">INSERTAR MONEDA [ESPACIO]</button>
+          <button id="btn-retry" class="cta-btn">REINTENTAR<span class="key-label"> [ESPACIO]</span></button>
         </div>
       </div>
 

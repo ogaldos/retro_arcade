@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -1 118 25" fill-rule="evenodd">
+  <title>Astro Arcade Multiverso</title>
+  <defs>
+    <linearGradient id="silver" x2="0" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".48" stop-color="#fff"/>
+      <stop offset=".49" stop-color="#eae6ff"/>
+      <stop offset=".85" stop-color="#b2acff"/>
+      <stop offset=".86" stop-color="#dedaff"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fffcab"/>
+      <stop offset=".18" stop-color="#ffe966"/>
+      <stop offset=".55" stop-color="#ffcf36"/>
+      <stop offset=".56" stop-color="#ffad23"/>
+      <stop offset="1" stop-color="#ff9031"/>
+    </linearGradient>
+    <path id="a" d="M0 11V2h1V1h1V0h5v1h1v1h1v9H6V8H3v3zM3 3v3h3V3z"/>
+    <path id="s" d="M1 0h8v3H3v1h5v1h1v5H8v1H0V8h6V7H1V6H0V1h1z"/>
+    <path id="t" d="M0 0h9v3H6v8H3V3H0z"/>
+    <path id="r" d="M0 0h8v1h1v5H8v1H7v1h1v1h1v2H5.5V9h-1V8h-1V7H3v4H0zM3 2.5V5h3V2.5z"/>
+    <path id="o" d="M1 0h7v1h1v9H8v1H1v-1H0V1h1zM3 3v5h3V3z"/>
+    <path id="c" d="M1 0h7v1h1v3H6V3H3v5h3V7h3v3H8v1H1v-1H0V1h1z"/>
+    <path id="d" d="M0 0h7v1h1v1h1v7H8v1H7v1H0zM3 3v5h3V3z"/>
+    <path id="e" d="M0 0h9v3H3v1.25h5v2.5H3V8h6v3H0z"/>
+    <path id="m" d="M0 0h3v1h1v1h1v1h1V2h1V1h1V0h3v11H8V5H7v2H6v1H5V7H4V5H3v6H0z"/>
+    <path id="u" d="M0 0h3v8h3V0h3v10H8v1H1v-1H0z"/>
+    <path id="l" d="M0 0h3v8h5v3H0z"/>
+    <path id="i" d="M0 0h5v2.5H4v6h1V11H0V8.5h1v-6H0z"/>
+    <path id="v" d="M0 0h3v6h1v2h1V6h1V0h3v7H8v2H7v1H6v1H3v-1H2V9H1V7H0z"/>
+    <g id="astro">
+      <use href="#a"/><use href="#s" x="10"/><use href="#t" x="20"/><use href="#r" x="30"/><use href="#o" x="40"/>
+      <use href="#a" x="55"/><use href="#r" x="65"/><use href="#c" x="75"/><use href="#a" x="85"/><use href="#d" x="95"/><use href="#e" x="105"/>
+    </g>
+    <g id="multiverso">
+      <use href="#m"/><use href="#u" x="13"/><use href="#l" x="24"/><use href="#t" x="33"/><use href="#i" x="44"/>
+      <use href="#v" x="51"/><use href="#e" x="62"/><use href="#r" x="73"/><use href="#s" x="84"/><use href="#o" x="95"/>
+      <path d="M-25 1h20v2h-18V2h-2zm5 3.5h15v2h-13v-1h-2zM-15 8h10v2h-8V9h-2zm144-7h-20v2h18V2h2zm-5 3.5h-15v2h13v-1h2zM119 8h-10v2h8V9h2z"/>
+    </g>
+  </defs>
+  <use href="#astro" y="1.7" fill="#4a20ac" stroke="#170644" stroke-width="1.4"/>
+  <use href="#astro" y="1.6" fill="#6230ce"/>
+  <use href="#astro" y=".85" fill="#9163ff"/>
+  <use href="#astro" fill="url(#silver)"/>
+  <g transform="translate(24.76 15) scale(.62 .59)">
+    <use href="#multiverso" y="1.6" fill="#ac2a37" stroke="#2d0b38" stroke-width="2"/>
+    <use href="#multiverso" y="1.8" fill="#b72e32"/>
+    <use href="#multiverso" y=".95" fill="#ef5432"/>
+    <use href="#multiverso" fill="url(#gold)"/>
+  </g>
+</svg>

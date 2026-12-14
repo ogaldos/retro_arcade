@@ -2,10 +2,8 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ASTRO VANGUARDIA // Arcade Retro</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -287,8 +285,12 @@
       transition: width 0.1s linear;
     }
   </style>
+  <link rel="icon" href="../assets/alien.svg">
+  <link rel="stylesheet" href="../assets/fonts.css">
+  <link rel="stylesheet" href="../cabinet.css">
+  <script src="../arcade.js"></script>
 </head>
-<body>
+<body class="v2">
   <div id="arcade-cabinet">
     <canvas id="gameCanvas" width="450" height="600"></canvas>
     <div class="scanlines"></div>
@@ -317,20 +319,21 @@
 
     <!-- Botones rápidos -->
     <div id="controls-bar">
-      <a class="mini-btn" href="../index.html" title="Volver al selector" style="text-decoration:none;border-color:#f59e0b;color:#facc15;">◀ MENÚ</a>
+      <a class="mini-btn" href="../index.html" title="Volver al selector" style="text-decoration:none;border-color:#f59e0b;color:#facc15;">◀︎ MENÚ</a>
       <button class="mini-btn active" id="btnAutoFire" title="Disparo automático">AUTO: ON</button>
-      <button class="mini-btn active" id="btnSound" title="Sonido retro">SFX: ON</button>
+      <button class="mini-btn active" id="btnSound" title="Sonido retro">SFX</button>
+      <button class="mini-btn" id="btnPause" title="Pausa (P)" disabled>PAUSA</button>
     </div>
 
     <!-- Pantalla de Inicio -->
     <div class="overlay" id="startScreen">
-      <div class="title-badge">★ EDICIÓN GALÁCTICA 198X ★</div>
+      <div class="title-badge">V2 • ARCADE VERTICAL</div>
       <h1>ASTRO<br>VANGUARDIA</h1>
       <p class="subtitle">
-        Defiende la órbita de los planetas AI/ML contra las medusas alienígenas y estaciones invasoras.
+        Protege tu escudo y derrota a la estación Dreadnought antes de que invada la órbita.
       </p>
       <div class="legend-box">
-        <div><span>MOVER:</span> Flechas / WASD / Ratón</div>
+        <div><span>MOVER:</span> Flechas / WASD / Arrastrar</div>
         <div><span>DISPARO:</span> Espacio / Auto</div>
         <div><span>[P]</span> Pausa</div>
         <div><span>RÉCORD:</span> <b id="startHiScore">000000</b></div>
@@ -376,7 +379,8 @@
       const btnAutoFire = document.getElementById('btnAutoFire');
       const btnSound = document.getElementById('btnSound');
 
-      let hiScore = parseInt(localStorage.getItem('astro_vanguardia_hi') || '0', 10);
+      const btnPause = document.getElementById('btnPause');
+      let hiScore = Arcade.best(2);
       startHiScoreEl.textContent = String(hiScore).padStart(6, '0');
 
       // ============================================================
@@ -914,14 +918,29 @@
       // ============================================================
       // 4. CONTROLES (Teclado, Ratón y Táctil)
       // ============================================================
+      function togglePause() {
+        if (gameState !== 'PLAYING' && gameState !== 'PAUSED') return;
+        pointerActive = false;
+        gameState = gameState === 'PLAYING' ? 'PAUSED' : 'PLAYING';
+        btnPause.textContent = gameState === 'PAUSED' ? 'SEGUIR' : 'PAUSA';
+      }
+
+      btnPause.addEventListener('click', togglePause);
+      Arcade.pauseOnBlur(keys, () => {
+        if (gameState === 'PLAYING') togglePause();
+      });
+
       window.addEventListener('keydown', (e) => {
-        keys[e.code] = true;
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        if ((e.code === 'Enter' || (e.code === 'Space' && gameState !== 'PLAYING')) && e.target.matches('button, a')) return;
         if (e.code === 'Space') e.preventDefault();
-        if (e.code === 'KeyP' && (gameState === 'PLAYING' || gameState === 'PAUSED')) {
-          gameState = gameState === 'PLAYING' ? 'PAUSED' : 'PLAYING';
-        }
-        if (e.code === 'Enter' && (gameState === 'START' || gameState === 'GAMEOVER')) {
-          startGame();
+        if (e.repeat) return;
+        keys[e.code] = true;
+        if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
+        if (e.code === 'KeyM') toggleSound();
+        if (e.code === 'KeyF') btnAutoFire.click();
+        if (e.code === 'Enter' || e.code === 'Space') {
+          if (gameState === 'START' || gameState === 'GAMEOVER') startGame();
         }
       });
 
@@ -959,6 +978,7 @@
         }
       }, { passive: true });
 
+      canvas.addEventListener('touchcancel', () => { pointerActive = false; });
       canvas.addEventListener('touchend', () => {
         pointerActive = false;
       });
@@ -969,11 +989,11 @@
         btnAutoFire.classList.toggle('active', autoFire);
       });
 
-      btnSound.addEventListener('click', () => {
-        initAudio();
-        soundEnabled = !soundEnabled;
-        btnSound.textContent = soundEnabled ? 'SFX: ON' : 'SFX: OFF';
-        btnSound.classList.toggle('active', soundEnabled);
+      const toggleSound = Arcade.bindSound(btnSound, (enabled, interactive) => {
+        soundEnabled = enabled;
+        if (enabled && interactive) initAudio();
+        btnSound.textContent = enabled ? 'SFX' : 'MUTE';
+        btnSound.classList.toggle('active', enabled);
       });
 
       document.getElementById('startBtn').addEventListener('click', startGame);
@@ -984,6 +1004,8 @@
       // ============================================================
       function startGame() {
         initAudio();
+        btnPause.disabled = false;
+        pointerActive = false;
         score = 0;
         wave = 1;
         player.x = W / 2;
@@ -1165,17 +1187,18 @@
 
       function endGame() {
         gameState = 'GAMEOVER';
+        btnPause.disabled = true;
         bossHud.style.display = 'none';
         if (score > hiScore) {
           hiScore = score;
-          localStorage.setItem('astro_vanguardia_hi', String(hiScore));
+          Arcade.saveBest(2, hiScore);
         }
         finalScoreEl.textContent = score;
         finalWaveEl.textContent = wave;
         finalHiScoreEl.textContent = hiScore;
         startHiScoreEl.textContent = String(hiScore).padStart(6, '0');
         setTimeout(() => {
-          gameOverScreen.classList.remove('hidden');
+          if (gameState === 'GAMEOVER') gameOverScreen.classList.remove('hidden');
         }, 450);
       }
 
@@ -1720,7 +1743,7 @@
           ctx.fillText('PAUSA', W / 2, H / 2);
           ctx.font = '9px "Press Start 2P", monospace';
           ctx.fillStyle = '#93c5fd';
-          ctx.fillText('PULSA [P] PARA CONTINUAR', W / 2, H / 2 + 30);
+          ctx.fillText('PULSA [P] O SEGUIR', W / 2, H / 2 + 30);
         }
 
         ctx.restore();

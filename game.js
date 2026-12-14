@@ -42,7 +42,7 @@
   const btnTouchBomb = document.getElementById('btn-touch-bomb');
   const crtOverlay = document.getElementById('crt-overlay');
 
-  const STORAGE_KEY = 'astro_pixel_storm_highscore_v1';
+  const VERSION = 1;
 
   // =========================================================================
   // 1. PROCEDURAL RETRO CHIPTUNE AUDIO ENGINE
@@ -575,7 +575,7 @@
   const state = {
     mode: 'start', // 'start' | 'playing' | 'paused' | 'gameover'
     score: 0,
-    highScore: Number(localStorage.getItem(STORAGE_KEY) || 0),
+    highScore: Arcade.best(VERSION),
     wave: 1,
     combo: 1,
     comboTimer: 0,
@@ -805,7 +805,7 @@
   // =========================================================================
   function updateHud() {
     hudScore.textContent = String(state.score).padStart(6, '0');
-    hudHigh.textContent = String(state.highScore).padStart(6, '0');
+    hudHigh.textContent = String(Math.max(state.score, state.highScore)).padStart(6, '0');
     hudWave.textContent = String(state.wave).padStart(2, '0');
     hudCombo.textContent = `x${state.combo}`;
 
@@ -839,6 +839,7 @@
   function startNewGame() {
     audio.unlock();
     state.mode = 'playing';
+    pointer.active = pointer.firing = pointer.tap = false;
     state.score = 0;
     state.wave = 1;
     state.combo = 1;
@@ -874,6 +875,7 @@
 
   function togglePause() {
     if (state.mode === 'playing') {
+      pointer.firing = pointer.tap = false;
       state.mode = 'paused';
       overlayPause.classList.remove('hidden');
     } else if (state.mode === 'paused') {
@@ -888,7 +890,7 @@
     let isNewRecord = false;
     if (state.score > state.highScore) {
       state.highScore = state.score;
-      localStorage.setItem(STORAGE_KEY, String(state.highScore));
+      Arcade.saveBest(VERSION, state.highScore);
       isNewRecord = true;
     }
     finalScoreEl.textContent = state.score.toLocaleString('es-ES');
@@ -1011,9 +1013,6 @@
     state.comboTimer = 2.6;
     const gained = baseScore * state.combo;
     state.score += gained;
-    if (state.score > state.highScore) {
-      state.highScore = state.score;
-    }
     addFloatingText(x, y, `+${gained}${state.combo > 1 ? ` x${state.combo}` : ''}`, color);
     if (state.combo < 5) {
       state.combo++;
@@ -1142,8 +1141,9 @@
 
     // Shooting
     if (player.fireCooldown > 0) player.fireCooldown -= dt;
-    const wantsFire = state.autoFire || keys['Space'] || keys['KeyZ'];
+    const wantsFire = state.autoFire || pointer.firing || pointer.tap || keys['Space'] || keys['KeyZ'];
     if (wantsFire && player.fireCooldown <= 0) {
+      pointer.tap = false;
       firePlayerWeapons();
     }
 
@@ -1813,11 +1813,14 @@
   // 9. INPUT & UI BINDINGS
   // =========================================================================
   window.addEventListener('keydown', (e) => {
-    keys[e.code] = true;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (state.mode !== 'playing' && e.code === 'Space' && e.target.matches('button:not(.ship-card)')) return;
 
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
       e.preventDefault();
     }
+    if (e.repeat) return;
+    keys[e.code] = true;
 
     if (e.code === 'Space') {
       if (state.mode === 'start' || state.mode === 'gameover') {
@@ -1840,46 +1843,11 @@
     keys[e.code] = false;
   });
 
-  function updatePointerPos(clientX, clientY) {
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = W / rect.width;
-    const scaleY = H / rect.height;
-    pointer.x = (clientX - rect.left) * scaleX;
-    pointer.y = (clientY - rect.top) * scaleY;
-    pointer.active = true;
-  }
-
-  canvas.addEventListener('mousemove', (e) => {
-    if (state.mode === 'playing') {
-      updatePointerPos(e.clientX, e.clientY);
-    }
+  Arcade.pauseOnBlur(keys, () => {
+    pointer.active = pointer.firing = pointer.tap = false;
+    if (state.mode === 'playing') togglePause();
   });
-
-  canvas.addEventListener('mousedown', (e) => {
-    audio.unlock();
-    if (state.mode !== 'playing') return;
-    if (e.button === 2) {
-      triggerNovaBomb();
-    } else {
-      updatePointerPos(e.clientX, e.clientY);
-      if (player.fireCooldown <= 0) firePlayerWeapons();
-    }
-  });
-
-  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-
-  canvas.addEventListener('touchstart', (e) => {
-    audio.unlock();
-    if (state.mode === 'playing' && e.touches[0]) {
-      updatePointerPos(e.touches[0].clientX, e.touches[0].clientY);
-    }
-  }, { passive: true });
-
-  canvas.addEventListener('touchmove', (e) => {
-    if (state.mode === 'playing' && e.touches[0]) {
-      updatePointerPos(e.touches[0].clientX, e.touches[0].clientY);
-    }
-  }, { passive: true });
+  Arcade.bindPilot(canvas, pointer, () => state.mode === 'playing', triggerNovaBomb);
 
   function toggleAutoFire() {
     state.autoFire = !state.autoFire;
@@ -1893,12 +1861,7 @@
     btnCrt.classList.toggle('active', state.crtOn);
   }
 
-  function toggleSound() {
-    audio.enabled = !audio.enabled;
-    if (audio.enabled) audio.unlock();
-    btnSound.textContent = audio.enabled ? 'SFX' : 'MUTE';
-    btnSound.classList.toggle('active', audio.enabled);
-  }
+  const toggleSound = Arcade.bindGameSound(btnSound, audio);
 
   btnStart.addEventListener('click', startNewGame);
   btnRetry.addEventListener('click', startNewGame);
@@ -1907,7 +1870,6 @@
   btnPause.addEventListener('click', togglePause);
   btnAutofire.addEventListener('click', toggleAutoFire);
   btnCrt.addEventListener('click', toggleCrt);
-  btnSound.addEventListener('click', toggleSound);
   btnTouchBomb.addEventListener('click', triggerNovaBomb);
 
   // =========================================================================
