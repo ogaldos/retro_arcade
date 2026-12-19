@@ -1,10 +1,11 @@
-// Shared by the launcher and the four games, including when opened via file://.
+// Shared by the launcher and all games, including when opened via file://.
 window.Arcade = (() => {
   const scoreKeys = [
     'astro_pixel_storm_highscore_v1',
     'astro_vanguardia_hi',
     'astro_cosmos_ultra_highscore_v3',
-    'nebula_citadel_zero_highscore_v4'
+    'nebula_citadel_zero_highscore_v4',
+    'starship_pulse_highscore_v5'
   ];
   const soundKey = 'astro_arcade_sound';
   const fallback = new Map();

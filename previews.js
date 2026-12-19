@@ -144,5 +144,28 @@ const previews = (() => {
     drawScaled(ctx, N.SHIPS.falcon.sprite, sx, 166, 0.72);
   }
 
-  return [renderPreviewV1, renderPreviewV2, renderPreviewV3, renderPreviewV4];
+  function renderPreviewV5(ctx, t) {
+    PulseScenery.draw(ctx, 0, t * 52, t);
+    const x = 145 + Math.cos(t * 1.7) * 55;
+    const draw = PulseSprites.draw;
+    draw(ctx, 'boss0', 160 + Math.sin(t * 1.7) * 60, 35, t);
+    for (let i = 0; i < 6; i++) {
+      const px = i < 3 ? 60 : 260;
+      draw(ctx, 'scout', px + 27 * Math.sin(t * 2 + i), (t * 60 + i * 36) % 220 - 12, t);
+    }
+    for (const offset of [-28, 28]) {
+      draw(ctx, 'wing', x + offset, 171, t);
+      ctx.fillStyle = '#5cfdf4';
+      ctx.fillRect(x + offset, 145 - (t * 225 % 82), 2, 8);
+    }
+    for (let y = 140 - t * 320 % 28; y > 64; y -= 28) {
+      ctx.fillStyle = '#ffcb36';
+      ctx.fillRect(x - 2, y, 4, 12);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(x - 1, y, 2, 10);
+    }
+    draw(ctx, 'player', x, 161, t, -Math.sin(t * 1.7));
+  }
+
+  return [renderPreviewV1, renderPreviewV2, renderPreviewV3, renderPreviewV4, renderPreviewV5];
 })();

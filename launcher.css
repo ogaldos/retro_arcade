@@ -19,7 +19,7 @@ button { border: 0; padding: 0; background: none; }
 :focus-visible { outline: 3px solid white; outline-offset: 4px; }
 svg { flex: none; width: 22px; height: 22px; }
 .icons { position: absolute; width: 0; height: 0; }
-.wrap { width: min(91%, 1200px); margin-inline: auto; }
+.wrap { width: min(94%, 1360px); margin-inline: auto; }
 header { background: #0a071cd9; border-bottom: 1px solid #39255b; }
 .topbar, .brand, nav, nav button, footer, footer span, .record, .details a {
   display: flex;
@@ -91,11 +91,14 @@ h1 img {
   clip-path: polygon(0 0,33% 0,33% 14%,55% 14%,55% 28%,77% 28%,77% 42%,100% 42%,100% 58%,77% 58%,77% 72%,55% 72%,55% 86%,33% 86%,33% 100%,0 100%,0 72%,22% 72%,22% 58%,44% 58%,44% 42%,22% 42%,22% 28%,0 28%);
 }
 #selection-title::after { transform: scaleX(-1); }
-.games { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 1.5vw, 22px); }
+.games { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 1.25vw, 18px); }
 .v1 { --accent: #46d9ff; --shade: #1171ae; --art: left top; }
 .v2 { --accent: #ff66b6; --shade: #b22070; --art: right top; }
 .v3 { --accent: #ffb13e; --shade: #b85710; --art: left bottom; }
 .v4 { --accent: #40efbc; --shade: #068d74; --art: right bottom; }
+.v5 { --accent: #c29aff; --shade: #7132bc; }
+.v5 .cover { background: url('starship/cover.webp') center / cover; }
+.v5 .version { left: auto; right: 10px; }
 .card {
   position: relative;
   display: flex;
@@ -150,11 +153,11 @@ h1 img {
   display: flex;
   flex-direction: column;
   text-align: center;
-  padding: 19px clamp(12px, 1.2vw, 18px) 20px;
+  padding: 19px clamp(10px, 1vw, 16px) 20px;
 }
 h3 {
   color: var(--accent);
-  font: 400 clamp(23px, 2.25vw, 31px)/1 var(--display);
+  font: 400 clamp(21px, 1.97vw, 29px)/1 var(--display);
   text-transform: uppercase;
   text-shadow: 0 2px 0 #09031e;
 }
@@ -245,6 +248,10 @@ dialog strong { color: white; font: 12px var(--pixel); }
 }
 @media (max-width: 1000px) {
   .games { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+  .card.v5 { order: -1; grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
+  .v5 .cover { aspect-ratio: auto; border-radius: 10px 0 0 10px; border-bottom: none; }
+  .v5 .details { justify-content: center; }
+  .v5 .record { margin-top: 0; }
   section.wrap { max-width: 720px; }
   h1 img { width: 60vw; }
   h1 { padding: 5vw 0 3.5vw; }
@@ -263,7 +270,7 @@ dialog strong { color: white; font: 12px var(--pixel); }
   nav span, footer { display: none; }
   #sound { width: 36px; height: 36px; min-height: 36px; margin-left: 4px; }
   .sky { height: 50vw; background-size: 100% 70%; background-position: center bottom; mask-image: linear-gradient(transparent 30%, black 47% 85%, transparent); }
-  h1 { padding: 7vw 0 6vw; }
+  h1 { padding: 5vw 0 4vw; }
   h1 img { width: 82vw; }
   #selection-title { font-size: clamp(8px, 2.2vw, 12px); gap: 10px; margin-bottom: 18px; }
   main { padding-bottom: 25px; }
@@ -272,10 +279,11 @@ dialog strong { color: white; font: 12px var(--pixel); }
   .cover { border-radius: 7px 7px 0 0; }
   .version { top: 6px; left: 6px; font-size: 8px; padding: 6px; }
   .preview { bottom: 5px; right: 5px; }
-  .details { padding: 11px 9px 13px; }
-  h3 { font-size: clamp(23px, 6.4vw, 28px); text-wrap: balance; }
+  .details { padding: 10px 8px 12px; }
+  h3 { font-size: clamp(18px, 5.35vw, 28px); text-wrap: balance; }
+  .v5 h3 { font-size: clamp(20px, 6.4vw, 28px); }
   .details p { display: none; }
-  .record { border: 0; font-size: 12px; padding: 10px 0; gap: 4px; }
+  .record { border: 0; font-size: 12px; padding: 6px 0 8px; gap: 4px; }
   .record strong { font-size: 9px; }
   .record svg { width: 14px; }
   .details a { font-size: 11px; height: 38px; gap: 7px; }

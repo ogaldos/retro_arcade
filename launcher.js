@@ -73,20 +73,28 @@
     if (e.altKey || e.ctrlKey || e.metaKey || e.repeat || scores.open || controls.open) return;
     if (e.key === 'Escape') return stopPreview();
     if (e.code === 'KeyM') return toggleSound();
-    if (/^[1-4]$/.test(e.key)) return links[Number(e.key) - 1].click();
+    if (/^[1-9]$/.test(e.key) && Number(e.key) <= links.length) return links[Number(e.key) - 1].click();
 
     const current = cards.indexOf(document.activeElement.closest('.card'));
-    const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
-    const steps = {
-      ArrowRight: 1, KeyD: 1, ArrowLeft: -1, KeyA: -1,
-      ArrowDown: columns === cards.length ? 1 : columns,
-      ArrowUp: columns === cards.length ? -1 : -columns
-    };
-    const delta = steps[e.code] ?? (e.code === 'KeyW' ? steps.ArrowUp : e.code === 'KeyS' ? steps.ArrowDown : 0);
-    if (delta) {
+    const horizontal = { ArrowRight: 1, KeyD: 1, ArrowLeft: -1, KeyA: -1 }[e.code];
+    const vertical = { ArrowDown: 1, KeyS: 1, ArrowUp: -1, KeyW: -1 }[e.code];
+    if (horizontal || vertical) {
       e.preventDefault();
       stopPreview();
-      const next = current === -1 ? (delta > 0 ? 0 : cards.length - 1) : (current + delta + cards.length) % cards.length;
+      // On small screens the newest game spans both columns above the older games.
+      const order = cards.map((_, i) => i).sort((a, b) => cards[a].offsetTop - cards[b].offsetTop);
+      const rows = [...new Set(order.map(i => cards[i].offsetTop))];
+      let next;
+      if (current < 0 || !vertical || rows.length === 1) {
+        const step = horizontal || vertical;
+        const pos = current < 0 ? (step > 0 ? -1 : 0) : order.indexOf(current);
+        next = order[(pos + step + order.length) % order.length];
+      } else {
+        const row = rows.indexOf(cards[current].offsetTop);
+        const y = rows[(row + vertical + rows.length) % rows.length];
+        const distance = i => Math.abs(cards[i].offsetLeft - cards[current].offsetLeft);
+        next = order.filter(i => cards[i].offsetTop === y).sort((a, b) => distance(a) - distance(b))[0];
+      }
       links[next].focus({ preventScroll: true });
       cards[next].scrollIntoView({ block: 'nearest' });
     } else if (e.code === 'Space' && current !== -1 && e.target === links[current]) {
@@ -94,7 +102,7 @@
       links[current].click();
     } else if ((e.key === 'Enter' || e.code === 'Space') && e.target === document.body) {
       e.preventDefault();
-      (grid.querySelector('a:hover') || links[3]).click();
+      (grid.querySelector('a:hover') || links.at(-1)).click();
     }
   });
 })();
